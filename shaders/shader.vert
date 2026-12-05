@@ -1,7 +1,7 @@
 #version 450
 
 layout(location = 0) in vec3 inpos;
-layout(location = 1) in vec3 incolor;
+layout(location = 1) in vec4 incolorsize;
 
 layout(location = 0) out vec3 outcolor;
 
@@ -11,7 +11,8 @@ layout(binding = 0) uniform readonly camera {
 } cam;
 
 void main() {
-    gl_Position = cam.proj * cam.view * vec4(inpos, 1.0);
-    outcolor = incolor;
-    gl_PointSize = 30.f / (gl_Position.z);
+    vec4 view_coord = cam.view * vec4(inpos, 1.0);
+    gl_Position = cam.proj * view_coord;
+    outcolor = incolorsize.xyz ;
+    gl_PointSize = incolorsize.w / (view_coord.z);
 }

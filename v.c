@@ -1064,7 +1064,7 @@ int main() {
     uint32_t camera_data_padd = (globs.min_uniform_buf_offset - (camera_data_size % globs.min_uniform_buf_offset)) % globs.min_uniform_buf_offset;
     camera_data_size += camera_data_padd;
 
-    uint32_t vertex_size = 6*4;
+    uint32_t vertex_size = 7*4;
     uint32_t num_vertices = 1000 * 100;
     uint32_t vertex_data_size = num_vertices * vertex_size;
  
@@ -1088,7 +1088,7 @@ int main() {
             {
                 .location = 1,
                 .binding = 0,
-                .format = VK_FORMAT_R32G32B32_SFLOAT,
+                .format = VK_FORMAT_R32G32B32A32_SFLOAT,
                 .offset = 3*4,
             },
         };
@@ -1395,19 +1395,26 @@ int main() {
         float a = -1.f;
         */
         
-        float R = 2.0f;
-        float a = 1.0f;
+        float R = 1.0f;
+        float a = 2.0f;
 
         for(uint32_t i=0; i<num_vertices; i++) {
             float theta = uniform_unit_float(&rng) * 2.f * pi;
             float phi =  uniform_unit_float(&rng) * 2.f * pi;
 
-            data[6*i + 0] =  R*cosf(phi) + a*cosf(theta)*cosf(phi);
-            data[6*i + 1] =  R*sinf(phi) + a*cosf(theta)*sinf(phi);
-            data[6*i + 2] =  a*sinf(theta);
-            data[6*i + 3] =  log1pf( (cosf(phi)*cosf(theta) + 1.f) * 0.5f );
-            data[6*i + 4] =  log1pf( (sinf(phi)*cosf(theta) + 1.f) * 0.5f );
-            data[6*i + 5] =  log1pf( (sinf(theta) + 1.f) * 0.5f ) ;
+            data[7*i + 0] =  R*cosf(phi) + a*cosf(theta)*cosf(phi);
+            data[7*i + 1] =  R*sinf(phi) + a*cosf(theta)*sinf(phi);
+            data[7*i + 2] =  a*sinf(theta);
+            data[7*i + 3] =  log1pf( (cosf(phi)*cosf(theta) + 1.f) * 0.5f );
+            data[7*i + 4] =  log1pf( (sinf(phi)*cosf(theta) + 1.f) * 0.5f );
+            data[7*i + 5] =  log1pf( (sinf(theta) + 1.f) * 0.5f ) ;
+            if(R + 2 * a * cosf(theta) < 0) {
+                data[7*i + 6] = fabs((R + a*cosf(theta)) / cosf(theta));
+            }
+            else {
+                data[7*i + 6] = a;
+            }
+            data[7*i + 6] *= 10.;
         }
 
         vkUnmapMemory(globs.device, globs.vertex_buffer.memory);
@@ -1512,8 +1519,8 @@ int main() {
     }
 
     // camera data
-    float F = 100.f;
-    float N = 0.1f;
+    float F = 10.f;
+    float N = 0.01f;
     float f = 1.0f;
 
     float aspect_ratio = (float) globs.swapchain.extent.width / (float) globs.swapchain.extent.height;
